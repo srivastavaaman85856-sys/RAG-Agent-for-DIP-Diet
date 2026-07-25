@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIP Diet RAG Agent — IBM Watsonx</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🥗</span>
+      <div>
+        <div class="logo-title">DIP Diet AI</div>
+        <div class="logo-sub">Powered by IBM Watsonx</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="chat">
+        <span class="nav-icon">💬</span> AI Assistant
+      </a>
+      <a href="#" class="nav-item" data-page="meal-plan">
+        <span class="nav-icon">🍽️</span> Meal Plans
+      </a>
+      <a href="#" class="nav-item" data-page="profile">
+        <span class="nav-icon">👤</span> My Profile
+      </a>
+      <a href="#" class="nav-item" data-page="knowledge">
+        <span class="nav-icon">📚</span> Knowledge Base
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <span class="user-badge" id="userBadge">No Profile</span>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>DIP Diet Overview</h2>
+        <p>Your intelligent diet companion — disciplined, natural, evidence-based.</p>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🍎</div>
+          <div class="stat-body">
+            <div class="stat-value" id="statDocs">—</div>
+            <div class="stat-label">Knowledge Documents</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-body">
+            <div class="stat-value" id="statChats">0</div>
+            <div class="stat-label">Conversations Today</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🥗</div>
+          <div class="stat-body">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Daily Meals Planned</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💧</div>
+          <div class="stat-body">
+            <div class="stat-value">3L</div>
+            <div class="stat-label">Water Target</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIP Plate Visual -->
+      <div class="cards-row">
+        <div class="card dip-plate-card">
+          <div class="card-title">The DIP Plate Formula</div>
+          <div class="plate-visual">
+            <svg viewBox="0 0 220 220" width="180" height="180">
+              <!-- Plate circle -->
+              <circle cx="110" cy="110" r="105" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <!-- 50% raw half -->
+              <path d="M110,110 L110,5 A105,105 0 0,1 215,110 Z" fill="#86efac"/>
+              <path d="M110,110 L215,110 A105,105 0 0,1 110,215 Z" fill="#86efac"/>
+              <!-- 50% cooked half -->
+              <path d="M110,110 L110,215 A105,105 0 0,1 5,110 Z" fill="#fde68a"/>
+              <path d="M110,110 L5,110 A105,105 0 0,1 110,5 Z" fill="#fde68a"/>
+              <!-- Divider -->
+              <line x1="110" y1="5" x2="110" y2="215" stroke="white" stroke-width="3"/>
+              <!-- Labels -->
+              <text x="155" y="100" text-anchor="middle" font-size="11" fill="#166534" font-weight="bold">50%</text>
+              <text x="155" y="114" text-anchor="middle" font-size="9" fill="#166534">RAW</text>
+              <text x="65" y="100" text-anchor="middle" font-size="11" fill="#92400e" font-weight="bold">50%</text>
+              <text x="65" y="114" text-anchor="middle" font-size="9" fill="#92400e">COOKED</text>
+            </svg>
+          </div>
+          <div class="plate-legend">
+            <div class="legend-item"><span class="dot green"></span>Raw vegetables / fruits</div>
+            <div class="legend-item"><span class="dot yellow"></span>Cooked home food</div>
+          </div>
+          <p class="plate-note">Apply to every Lunch &amp; Dinner. Breakfast = Fruits only.</p>
+        </div>
+
+        <!-- Daily Schedule -->
+        <div class="card schedule-card">
+          <div class="card-title">Daily DIP Schedule</div>
+          <div class="schedule-list">
+            <div class="schedule-item">
+              <span class="sch-time">5:30 AM</span>
+              <span class="sch-dot morning"></span>
+              <span class="sch-desc">Wake up · 2 glasses warm water</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">6:00 AM</span>
+              <span class="sch-dot morning"></span>
+              <span class="sch-desc">30 min walk / yoga</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">7:30 AM</span>
+              <span class="sch-dot breakfast"></span>
+              <span class="sch-desc">🍎 Breakfast — Fruit Plate</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">12:30 PM</span>
+              <span class="sch-dot lunch"></span>
+              <span class="sch-desc">🥗 Lunch — 50/50 Plate</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">5:00 PM</span>
+              <span class="sch-dot evening"></span>
+              <span class="sch-desc">Light exercise / walk</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">7:00 PM</span>
+              <span class="sch-dot dinner"></span>
+              <span class="sch-desc">🍵 Dinner — Light 50/50</span>
+            </div>
+            <div class="schedule-item">
+              <span class="sch-time">10:00 PM</span>
+              <span class="sch-dot sleep"></span>
+              <span class="sch-desc">Sleep — circadian reset</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick tips -->
+        <div class="card tips-card">
+          <div class="card-title">DIP Diet Pillars</div>
+          <div class="pillar-list">
+            <div class="pillar">
+              <div class="pillar-num">01</div>
+              <div class="pillar-text">
+                <strong>Plate 1 — Fruits</strong>
+                <span>4–6 fresh seasonal fruits. No cooked food.</span>
+              </div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-num">02</div>
+              <div class="pillar-text">
+                <strong>Plate 2 — Lunch 50/50</strong>
+                <span>Half raw veggies + half cooked home food.</span>
+              </div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-num">03</div>
+              <div class="pillar-text">
+                <strong>Plate 3 — Light Dinner</strong>
+                <span>50/50 plate. Lighter than lunch. Before 8 PM.</span>
+              </div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-num">04</div>
+              <div class="pillar-text">
+                <strong>Water Protocol</strong>
+                <span>3L/day. 2 glasses warm water on waking. No water during meals.</span>
+              </div>
+            </div>
+            <div class="pillar">
+              <div class="pillar-num">05</div>
+              <div class="pillar-text">
+                <strong>Active Lifestyle</strong>
+                <span>Walk after every meal. Sleep by 10 PM. Morning sunlight.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutrition bar chart -->
+      <div class="card">
+        <div class="card-title">Typical Daily Nutrition Breakdown</div>
+        <div class="nutrition-bars">
+          <div class="nut-bar-row">
+            <span class="nut-label">Calories</span>
+            <div class="nut-track"><div class="nut-fill cal" style="width:62%"></div></div>
+            <span class="nut-val">~1400 kcal</span>
+          </div>
+          <div class="nut-bar-row">
+            <span class="nut-label">Fiber</span>
+            <div class="nut-track"><div class="nut-fill fib" style="width:85%"></div></div>
+            <span class="nut-val">38g</span>
+          </div>
+          <div class="nut-bar-row">
+            <span class="nut-label">Protein</span>
+            <div class="nut-track"><div class="nut-fill pro" style="width:48%"></div></div>
+            <span class="nut-val">55g</span>
+          </div>
+          <div class="nut-bar-row">
+            <span class="nut-label">Carbs</span>
+            <div class="nut-track"><div class="nut-fill car" style="width:72%"></div></div>
+            <span class="nut-val">210g</span>
+          </div>
+          <div class="nut-bar-row">
+            <span class="nut-label">Fat</span>
+            <div class="nut-track"><div class="nut-fill fat" style="width:28%"></div></div>
+            <span class="nut-val">22g</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CHAT PAGE ─── -->
+    <div class="page" id="page-chat">
+      <div class="page-header">
+        <h2>AI Diet Assistant</h2>
+        <p>Ask anything about DIP Diet — meal suggestions, health guidance, science, and more.</p>
+      </div>
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg assistant">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">
+              Hello! I'm your <strong>DIP Diet AI Assistant</strong>, powered by IBM Watsonx.<br><br>
+              You can ask me things like:<br>
+              • "What should I eat for breakfast?"<br>
+              • "I have diabetes — which fruits are safe?"<br>
+              • "Give me a weight loss meal plan"<br>
+              • "What are substitutes for white rice?"<br><br>
+              How can I help you today? 🥗
+            </div>
+          </div>
+        </div>
+        <div class="chat-suggestions">
+          <button class="suggestion-btn" onclick="sendSuggestion('What can I eat for breakfast on DIP Diet?')">🍎 Breakfast ideas</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('What are DIP Diet approved foods?')">✅ Approved foods</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('How does DIP Diet help with diabetes?')">💊 Diabetes &amp; DIP</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('What is the DIP plate formula?')">🍽️ Plate formula</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('Give me food substitutes for white rice')">🔄 Substitutions</button>
+        </div>
+        <div class="chat-input-row">
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask about DIP Diet, meals, health conditions..."
+            autocomplete="off"
+          />
+          <button class="send-btn" id="sendBtn" onclick="sendChat()">Send</button>
+        </div>
+        <div class="chat-meta">
+          <span>Session: <code id="sessionIdDisplay">—</code></span>
+          <button class="link-btn" onclick="clearSession()">Clear history</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── MEAL PLAN PAGE ─── -->
+    <div class="page" id="page-meal-plan">
+      <div class="page-header">
+        <h2>Personalized Meal Plans</h2>
+        <p>AI-generated DIP Diet plans tailored to your profile and health goals.</p>
+      </div>
+
+      <div class="meal-plan-controls card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>User ID (from profile)</label>
+            <input type="text" id="mpUserId" placeholder="Paste your User ID" />
+          </div>
+          <div class="form-group">
+            <label>Plan Duration</label>
+            <select id="mpDays">
+              <option value="1">1 Day</option>
+              <option value="3">3 Days</option>
+              <option value="7" selected>7 Days (Weekly)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Special Requirements</label>
+            <input type="text" id="mpSpecial" placeholder="e.g. avoid nuts, prefer South Indian" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="generateMealPlan()">🍽️ Generate Meal Plan</button>
+      </div>
+
+      <div id="mealPlanOutput"></div>
+
+      <!-- Food substitution -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Food Substitution Finder</div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1">
+            <input type="text" id="subFood" placeholder="Enter food (e.g. white rice, sugar, tea)" />
+          </div>
+          <button class="btn-secondary" onclick="findSubstitution()">Find Substitutes</button>
+        </div>
+        <div id="subOutput"></div>
+      </div>
+    </div>
+
+    <!-- ─── PROFILE PAGE ─── -->
+    <div class="page" id="page-profile">
+      <div class="page-header">
+        <h2>My Health Profile</h2>
+        <p>Set up your profile for personalized DIP Diet recommendations.</p>
+      </div>
+
+      <div class="card profile-form-card">
+        <div class="card-title">Create / Update Profile</div>
+        <div class="profile-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="pName" placeholder="Your name" />
+            </div>
+            <div class="form-group">
+              <label>Age *</label>
+              <input type="number" id="pAge" placeholder="Years" min="1" max="120" />
+            </div>
+            <div class="form-group">
+              <label>Gender *</label>
+              <select id="pGender">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Weight (kg) *</label>
+              <input type="number" id="pWeight" placeholder="kg" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>Height (cm) *</label>
+              <input type="number" id="pHeight" placeholder="cm" />
+            </div>
+            <div class="form-group">
+              <label>Activity Level</label>
+              <select id="pActivity">
+                <option value="sedentary">Sedentary</option>
+                <option value="lightly_active">Lightly Active</option>
+                <option value="moderately_active" selected>Moderately Active</option>
+                <option value="very_active">Very Active</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label>Diet Goals (comma separated)</label>
+              <input type="text" id="pGoals" placeholder="e.g. weight_loss, diabetes_management, detox" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Medical Conditions</label>
+              <input type="text" id="pConditions" placeholder="e.g. diabetes, hypertension" />
+            </div>
+            <div class="form-group">
+              <label>Food Allergies</label>
+              <input type="text" id="pAllergies" placeholder="e.g. nuts, gluten" />
+            </div>
+          </div>
+          <button class="btn-primary" onclick="createProfile()">💾 Save Profile</button>
+        </div>
+      </div>
+
+      <div id="profileResult"></div>
+
+      <!-- BMI Calculator -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">BMI Calculator</div>
+        <div class="bmi-display" id="bmiDisplay">
+          <p>Enter your weight and height above to calculate BMI.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── KNOWLEDGE BASE PAGE ─── -->
+    <div class="page" id="page-knowledge">
+      <div class="page-header">
+        <h2>Knowledge Base</h2>
+        <p>Manage DIP Diet documents and resources in the vector store.</p>
+      </div>
+
+      <div class="cards-row" style="gap:16px">
+        <div class="card" style="flex:1">
+          <div class="card-title">Vector Store Stats</div>
+          <div id="kbStats" class="kb-stats">
+            <button class="btn-secondary" onclick="loadKBStats()">Refresh Stats</button>
+          </div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-title">Reload Knowledge Base</div>
+          <p style="font-size:13px;color:#57606a;margin-bottom:12px">
+            Re-ingest all built-in DIP Diet documents into the vector store.
+          </p>
+          <button class="btn-primary" onclick="reloadKB()">🔄 Reload Knowledge Base</button>
+          <div id="kbReloadMsg"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Add Custom Document (Text)</div>
+        <div class="form-group">
+          <label>Document Title</label>
+          <input type="text" id="kbTitle" placeholder="e.g. My custom DIP recipe" />
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="kbContent" rows="5" placeholder="Paste your diet article, recipe, or notes here..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="ingestText()">📥 Add to Knowledge Base</button>
+        <div id="kbIngestMsg"></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Upload PDF / Text File</div>
+        <p style="font-size:13px;color:#57606a;margin-bottom:12px">
+          Upload DIP Diet books, research papers, or any diet-related documents.
+        </p>
+        <input type="file" id="kbFile" accept=".pdf,.txt" />
+        <button class="btn-secondary" onclick="uploadFile()" style="margin-top:8px">📤 Upload &amp; Index</button>
+        <div id="kbUploadMsg"></div>
+      </div>
+
+      <!-- Knowledge categories -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Built-in Knowledge Categories</div>
+        <div class="kb-categories">
+          <div class="kb-cat"><span class="cat-dot"></span>Fundamentals &amp; Philosophy</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Breakfast, Lunch &amp; Dinner Guides</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Diabetes Management Protocol</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Weight Loss &amp; Obesity</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Heart Health &amp; Hypertension</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Complete Approved Foods List</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Food Substitutions &amp; Swaps</div>
+          <div class="kb-cat"><span class="cat-dot"></span>7-Day Sample Meal Plan</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Daily Lifestyle &amp; Routine</div>
+          <div class="kb-cat"><span class="cat-dot"></span>Nutrition Science &amp; Research</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

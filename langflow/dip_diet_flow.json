@@ -1,0 +1,151 @@
+{
+  "name": "DIP Diet RAG Agent — IBM Langflow Flow",
+  "description": "Retrieval-Augmented Generation flow for DIP Diet assistance using IBM Granite models",
+  "version": "1.0",
+  "nodes": [
+    {
+      "id": "ChatInput-1",
+      "type": "ChatInput",
+      "data": {
+        "node": {
+          "display_name": "User Question",
+          "description": "User's diet question input",
+          "field_order": ["input_value", "should_store_message", "sender", "sender_name", "session_id"],
+          "template": {
+            "input_value": {
+              "field_type": "str",
+              "required": false,
+              "value": "What can I eat for breakfast on DIP Diet?",
+              "display_name": "Text",
+              "placeholder": "Ask about DIP Diet..."
+            },
+            "sender": { "value": "User", "display_name": "Sender" },
+            "sender_name": { "value": "User", "display_name": "Sender Name" },
+            "session_id": { "value": "", "display_name": "Session ID" }
+          }
+        }
+      }
+    },
+    {
+      "id": "ChromaDB-1",
+      "type": "Chroma",
+      "data": {
+        "node": {
+          "display_name": "DIP Knowledge Vector Store",
+          "description": "ChromaDB vector store with DIP Diet knowledge",
+          "template": {
+            "collection_name": {
+              "value": "dip_diet_knowledge",
+              "display_name": "Collection Name"
+            },
+            "persist_directory": {
+              "value": "./data/vectorstore",
+              "display_name": "Persist Directory"
+            },
+            "number_of_results": { "value": 4, "display_name": "Number of Results" }
+          }
+        }
+      }
+    },
+    {
+      "id": "EmbeddingModel-1",
+      "type": "HuggingFaceEmbeddings",
+      "data": {
+        "node": {
+          "display_name": "Sentence Transformer Embeddings",
+          "template": {
+            "model_name": {
+              "value": "sentence-transformers/all-MiniLM-L6-v2",
+              "display_name": "Model Name"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "WatsonxLLM-1",
+      "type": "WatsonxLLM",
+      "data": {
+        "node": {
+          "display_name": "IBM Watsonx Granite LLM",
+          "description": "IBM Granite 13B Chat model for response generation",
+          "template": {
+            "model_id": {
+              "value": "ibm/granite-13b-chat-v2",
+              "display_name": "Model ID",
+              "options": [
+                "ibm/granite-13b-chat-v2",
+                "ibm/granite-13b-instruct-v2",
+                "ibm/granite-34b-code-instruct",
+                "meta-llama/llama-3-70b-instruct"
+              ]
+            },
+            "url": {
+              "value": "https://us-south.ml.cloud.ibm.com",
+              "display_name": "Watsonx URL"
+            },
+            "project_id": {
+              "value": "",
+              "display_name": "Project ID",
+              "password": false
+            },
+            "api_key": {
+              "value": "",
+              "display_name": "API Key",
+              "password": true
+            },
+            "max_new_tokens": { "value": 1024, "display_name": "Max New Tokens" },
+            "temperature": { "value": 0.7, "display_name": "Temperature" },
+            "top_p": { "value": 0.9, "display_name": "Top P" }
+          }
+        }
+      }
+    },
+    {
+      "id": "PromptTemplate-1",
+      "type": "PromptTemplate",
+      "data": {
+        "node": {
+          "display_name": "DIP Diet System Prompt",
+          "template": {
+            "template": {
+              "value": "You are DIP Diet AI Assistant — an expert nutritionist specialized in the DIP Diet (Disciplined & Intelligent Plan) by Dr. Biswaroop Roy Chowdhury.\n\nDIP Diet Core Rules:\n1. Breakfast (Plate 1): 4-6 fresh seasonal fruits ONLY\n2. Lunch (Plate 2): 50% raw vegetables + 50% cooked home food\n3. Dinner (Plate 3): Light version of Plate 2\n4. Water: Minimum 3 liters/day, not during meals\n5. Sleep by 10 PM, morning walk daily\n\nContext from DIP Knowledge Base:\n{context}\n\nAnswer the following question clearly and helpfully:\n{question}\n\nProvide specific, actionable DIP Diet guidance. Mention relevant foods and practical steps.",
+              "display_name": "Template"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "RAGChain-1",
+      "type": "RetrievalQA",
+      "data": {
+        "node": {
+          "display_name": "DIP Diet RAG Chain",
+          "description": "Combines retrieval with Watsonx generation"
+        }
+      }
+    },
+    {
+      "id": "ChatOutput-1",
+      "type": "ChatOutput",
+      "data": {
+        "node": {
+          "display_name": "AI Response",
+          "template": {
+            "input_value": { "display_name": "Response" },
+            "sender_name": { "value": "DIP Diet AI" }
+          }
+        }
+      }
+    }
+  ],
+  "edges": [
+    { "source": "ChatInput-1", "target": "RAGChain-1", "sourceHandle": "message", "targetHandle": "query" },
+    { "source": "EmbeddingModel-1", "target": "ChromaDB-1", "sourceHandle": "embeddings", "targetHandle": "embedding" },
+    { "source": "ChromaDB-1", "target": "RAGChain-1", "sourceHandle": "retriever", "targetHandle": "retriever" },
+    { "source": "WatsonxLLM-1", "target": "RAGChain-1", "sourceHandle": "model", "targetHandle": "llm" },
+    { "source": "PromptTemplate-1", "target": "RAGChain-1", "sourceHandle": "prompt", "targetHandle": "prompt" },
+    { "source": "RAGChain-1", "target": "ChatOutput-1", "sourceHandle": "result", "targetHandle": "input_value" }
+  ]
+}
